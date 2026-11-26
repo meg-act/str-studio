@@ -465,33 +465,6 @@
       overflow: hidden;
     }
 
-    /* 文字の影・縁取りクラス */
-    .sub-effect-shadow {
-      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.95), 0 0 3px rgba(0, 0, 0, 0.9);
-    }
-    .sub-effect-outline-black {
-      text-shadow:
-        -1.5px -1.5px 0 #000,
-         1.5px -1.5px 0 #000,
-        -1.5px  1.5px 0 #000,
-         1.5px  1.5px 0 #000,
-         0px   -1.5px 0 #000,
-         0px    1.5px 0 #000,
-        -1.5px  0px   0 #000,
-         1.5px  0px   0 #000;
-    }
-    .sub-effect-outline-white {
-      text-shadow:
-        -1.5px -1.5px 0 #fff,
-         1.5px -1.5px 0 #fff,
-        -1.5px  1.5px 0 #fff,
-         1.5px  1.5px 0 #fff,
-         0px   -1.5px 0 #fff,
-         0px    1.5px 0 #fff,
-        -1.5px  0px   0 #fff,
-         1.5px  0px   0 #fff;
-    }
-
     /* トランスポートコントロールバー */
     .transport-bar {
       padding: 9px 12px;
@@ -1082,6 +1055,12 @@
       gap: 5px;
     }
 
+    .swatch-grid-mini {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+    }
+
     .swatch-btn {
       width: 100%;
       aspect-ratio: 1 / 1;
@@ -1091,6 +1070,27 @@
     }
     .swatch-btn:hover {
       transform: scale(1.12);
+    }
+
+    .style-select {
+      width: 100%;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 6px 8px;
+      font-size: 12px;
+      color: var(--text-main);
+      outline: none;
+      cursor: pointer;
+    }
+    .style-select:focus {
+      border-color: var(--accent);
+    }
+
+    .toggle-grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
     }
 
     .range-slider {
@@ -1821,10 +1821,10 @@
 
         <!-- パネルB：書式・位置カスタマイズ -->
         <div id="panelStyle" class="tab-panel hidden">
-          <!-- 1段目：文字色 ＆ 背景色・不透明度 -->
+          <!-- 1段目：文字色・不透明度 ＆ 背景色・不透明度 -->
           <div class="style-grid-2">
-            <div class="control-box">
-              <div class="control-head">
+            <div class="control-box" style="display: flex; flex-direction: column; gap: 8px;">
+              <div class="control-head" style="margin-bottom: 0;">
                 <span>文字色</span>
                 <div class="color-picker-wrap">
                   <span id="textColorHexLabel" class="hex-label">#FFFFFF</span>
@@ -1832,9 +1832,16 @@
                 </div>
               </div>
               <div id="textSwatches" class="swatch-grid"></div>
+              <div>
+                <div class="slider-label-row">
+                  <span>文字の不透明度</span>
+                  <span id="textOpacityLabel" class="slider-val">100%</span>
+                </div>
+                <input type="range" id="styleTextOpacity" class="range-slider" min="10" max="100" step="5" value="100" />
+              </div>
             </div>
 
-            <div class="control-box" style="display: flex; flex-direction: column; justify-content: space-between; gap: 8px;">
+            <div class="control-box" style="display: flex; flex-direction: column; gap: 8px;">
               <div class="control-head" style="margin-bottom: 0;">
                 <span>背景色</span>
                 <div class="color-picker-wrap">
@@ -1842,6 +1849,7 @@
                   <input type="color" id="styleBgColor" value="#000000" />
                 </div>
               </div>
+              <div id="bgSwatches" class="swatch-grid"></div>
               <div>
                 <div class="slider-label-row">
                   <span>背景の不透明度</span>
@@ -1852,46 +1860,89 @@
             </div>
           </div>
 
-          <!-- 2段目：文字装飾 ＆ 文字サイズ -->
+          <!-- 2段目：文字サイズ（50%〜300%自由調整） -->
+          <div class="control-box" style="display: flex; flex-direction: column; gap: 8px;">
+            <div class="control-head" style="margin-bottom: 0;">
+              <span>文字サイズ</span>
+              <span id="fontSizeLabel" class="slider-val" style="font-size: 12px;">100%</span>
+            </div>
+            <input type="range" id="styleFontSize" class="range-slider" min="50" max="300" step="5" value="100" />
+            <div class="toggle-grid-5">
+              <button type="button" class="seg-btn size-btn" data-size="75">小<span class="seg-sub">75%</span></button>
+              <button type="button" class="seg-btn size-btn" data-size="100">標準<span class="seg-sub">100%</span></button>
+              <button type="button" class="seg-btn size-btn" data-size="150">大<span class="seg-sub">150%</span></button>
+              <button type="button" class="seg-btn size-btn" data-size="200">特大<span class="seg-sub">200%</span></button>
+              <button type="button" class="seg-btn size-btn" data-size="260">極大<span class="seg-sub">260%</span></button>
+            </div>
+          </div>
+
+          <!-- 3段目：フォント（書体）・文字装飾・行揃え -->
           <div class="style-grid-2">
-            <div class="control-box">
-              <div class="control-head"><span>文字装飾</span></div>
-              <div class="toggle-grid-3">
-                <button type="button" id="btnToggleBold" class="seg-btn" style="font-weight: 800;" title="太字">B</button>
-                <button type="button" id="btnToggleItalic" class="seg-btn" style="font-style: italic;" title="斜体">I</button>
-                <button type="button" id="btnToggleUnderline" class="seg-btn" style="text-decoration: underline;" title="下線">U</button>
-              </div>
+            <div class="control-box" style="display: flex; flex-direction: column; gap: 8px;">
+              <div class="control-head" style="margin-bottom: 0;"><span>フォント（書体）</span></div>
+              <select id="styleFontFamily" class="style-select" title="書体を選択（.ytt の fs 属性にも対応）">
+                <option value="sans">ゴシック体（標準）</option>
+                <option value="serif">明朝体（Serif）</option>
+                <option value="mono-sans">等幅ゴシック</option>
+                <option value="mono-serif">等幅明朝</option>
+                <option value="casual">ポップ・丸文字風</option>
+                <option value="cursive">筆記体・手書き風</option>
+                <option value="small-caps">スモールキャップス</option>
+              </select>
             </div>
 
-            <div class="control-box">
-              <div class="control-head"><span>文字サイズ</span></div>
-              <div class="toggle-grid-4">
-                <button type="button" class="seg-btn size-btn" data-size="75">小<span class="seg-sub">75%</span></button>
-                <button type="button" class="seg-btn size-btn" data-size="100">標準<span class="seg-sub">100%</span></button>
-                <button type="button" class="seg-btn size-btn" data-size="125">大<span class="seg-sub">125%</span></button>
-                <button type="button" class="seg-btn size-btn" data-size="150">特大<span class="seg-sub">150%</span></button>
+            <div class="control-box" style="display: flex; flex-direction: column; gap: 8px;">
+              <div class="control-head" style="margin-bottom: 0;"><span>装飾 ＆ 複数行の揃え</span></div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+                <div class="toggle-grid-3">
+                  <button type="button" id="btnToggleBold" class="seg-btn" style="font-weight: 800;" title="太字">B</button>
+                  <button type="button" id="btnToggleItalic" class="seg-btn" style="font-style: italic;" title="斜体">I</button>
+                  <button type="button" id="btnToggleUnderline" class="seg-btn" style="text-decoration: underline;" title="下線">U</button>
+                </div>
+                <div class="toggle-grid-3">
+                  <button type="button" class="seg-btn align-btn" data-align="left" title="左揃え">左</button>
+                  <button type="button" class="seg-btn align-btn" data-align="center" title="中央揃え">中</button>
+                  <button type="button" class="seg-btn align-btn" data-align="right" title="右揃え">右</button>
+                </div>
               </div>
             </div>
           </div>
 
-          <!-- 3段目：縁取り・影 -->
-          <div class="control-box">
-            <div class="control-head">
+          <!-- 4段目：縁取り・影（自由色＆太さ調整） -->
+          <div class="control-box" style="display: flex; flex-direction: column; gap: 8px;">
+            <div class="control-head" style="margin-bottom: 0;">
               <span>文字の縁取り・影</span>
-              <div id="outlineColorWrap" style="display: flex; align-items: center; gap: 4px;">
-                <span style="font-size: 10px; font-weight: 600;">縁の色:</span>
-                <button type="button" class="seg-btn outline-color-btn" data-ocolor="#000000" style="padding: 2px 8px; font-size: 10px;">黒</button>
-                <button type="button" class="seg-btn outline-color-btn" data-ocolor="#FFFFFF" style="padding: 2px 8px; font-size: 10px;">白</button>
+              <div id="outlineColorWrap" class="color-picker-wrap">
+                <span style="font-size: 10px; font-weight: 600;">色:</span>
+                <span id="outlineColorHexLabel" class="hex-label">#000000</span>
+                <input type="color" id="styleOutlineColor" value="#000000" />
               </div>
             </div>
+
             <div class="toggle-grid-3">
               <button type="button" class="seg-btn effect-btn" data-effect="none">なし</button>
               <button type="button" class="seg-btn effect-btn" data-effect="shadow">ドロップシャドウ</button>
               <button type="button" class="seg-btn effect-btn" data-effect="outline">縁取り</button>
             </div>
+
+            <div id="outlineDetailWrap" class="style-grid-2" style="align-items: center;">
+              <div>
+                <div class="slider-label-row">
+                  <span>縁・影の色プリセット</span>
+                </div>
+                <div id="outlineSwatches" class="swatch-grid-mini"></div>
+              </div>
+              <div>
+                <div class="slider-label-row">
+                  <span>縁取りの太さ / 影の強さ</span>
+                  <span id="outlineWidthLabel" class="slider-val">2.0px</span>
+                </div>
+                <input type="range" id="styleOutlineWidth" class="range-slider" min="0.5" max="6" step="0.5" value="2" />
+              </div>
+            </div>
           </div>
 
-          <!-- 4段目：表示位置（9方向）＆ 余白微調整 -->
+          <!-- 5段目：表示位置（9方向）＆ 余白微調整 -->
           <div class="control-box">
             <div class="control-head"><span>表示位置（9方向）＆ 余白微調整</span></div>
             <div class="pos-layout">
@@ -1902,14 +1953,14 @@
                     <span>左右の余白</span>
                     <span id="marginXLabel" class="slider-val">5%</span>
                   </div>
-                  <input type="range" id="styleMarginX" class="range-slider" min="0" max="25" step="1" value="5" />
+                  <input type="range" id="styleMarginX" class="range-slider" min="0" max="45" step="1" value="5" />
                 </div>
                 <div>
                   <div class="slider-label-row">
                     <span>上下の余白</span>
                     <span id="marginYLabel" class="slider-val">6%</span>
                   </div>
-                  <input type="range" id="styleMarginY" class="range-slider" min="0" max="25" step="1" value="6" />
+                  <input type="range" id="styleMarginY" class="range-slider" min="0" max="45" step="1" value="6" />
                 </div>
               </div>
             </div>
@@ -2076,8 +2127,28 @@
 
       const TEXT_SWATCHES = [
         '#FFFFFF', '#FFE033', '#38BDF8', '#FB7185',
-        '#4ADE80', '#FB923C', '#C084FC', '#E2E8F0'
+        '#4ADE80', '#FB923C', '#C084FC', '#1E293B'
       ];
+
+      const BG_SWATCHES = [
+        '#000000', '#0F172A', '#1E293B', '#FFFFFF',
+        '#7F1D1D', '#1E3A8A', '#14532D', '#78350F'
+      ];
+
+      const OUTLINE_SWATCHES = [
+        '#000000', '#FFFFFF', '#EF4444', '#2563EB', '#F59E0B', '#10B981'
+      ];
+
+      // 書体定義（CSSフォント ＆ YouTube SRV3 fs番号）
+      const FONT_FAMILIES = {
+        'sans':       { css: '"Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, sans-serif', fs: 4 },
+        'serif':      { css: '"Hiragino Mincho ProN", "Yu Mincho", "MS PMincho", Georgia, serif', fs: 3 },
+        'mono-sans':  { css: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace', fs: 2 },
+        'mono-serif': { css: '"Courier New", Courier, "MS Mincho", monospace', fs: 1 },
+        'casual':     { css: '"Hiragino Maru Gothic ProN", "Comic Sans MS", "Rounded Mplus 1c", sans-serif', fs: 5 },
+        'cursive':    { css: '"Segoe Script", "Brush Script MT", cursive', fs: 6 },
+        'small-caps': { css: '"Hiragino Kaku Gothic ProN", "Yu Gothic UI", sans-serif', fs: 7, variant: 'small-caps' }
+      };
 
       // YouTube SRV3 ap番号 (0=左上 .. 8=右下)
       const POSITIONS = [
@@ -2094,14 +2165,18 @@
 
       const DEFAULT_STYLE = {
         color: '#FFFFFF',
+        textOpacity: 100,
         bgColor: '#000000',
         bgOpacity: 75,
+        fontFamily: 'sans',
         bold: false,
         italic: false,
         underline: false,
+        textAlign: 'center',   // 'left' | 'center' | 'right'
         effect: 'shadow',      // 'none' | 'shadow' | 'outline'
         outlineColor: '#000000',
-        size: 100,             // 75 | 100 | 125 | 150
+        outlineWidth: 2,       // 0.5 .. 6 (px)
+        size: 100,             // 50 .. 300 (%)
         position: 'bc',
         marginX: 5,
         marginY: 6
@@ -2804,51 +2879,82 @@
       // =========================================================================
       // 6. リアルタイム字幕オーバーレイ描画
       // =========================================================================
-      function getEffectClass(style) {
-        if (style.effect === 'shadow') return 'sub-effect-shadow';
-        if (style.effect === 'outline') {
-          return (style.outlineColor || '#000000').toUpperCase() === '#FFFFFF'
-            ? 'sub-effect-outline-white'
-            : 'sub-effect-outline-black';
+      function buildTextShadow(style) {
+        const s = { ...DEFAULT_STYLE, ...style };
+        const color = s.outlineColor || '#000000';
+        const w = Math.max(0.5, Number(s.outlineWidth) || 2);
+
+        if (s.effect === 'shadow') {
+          const offset = Math.max(1, w);
+          const blur = Math.round(w * 2.2);
+          return `${offset}px ${offset}px ${blur}px ${color}, 0 0 ${Math.round(w * 1.4)}px ${color}`;
         }
-        return '';
+        if (s.effect === 'outline') {
+          // 12方向へ配置して太い縁取りでも滑らかに表示
+          const shadows = [];
+          const steps = 12;
+          for (let i = 0; i < steps; i++) {
+            const rad = (Math.PI * 2 * i) / steps;
+            const x = (Math.cos(rad) * w).toFixed(2);
+            const y = (Math.sin(rad) * w).toFixed(2);
+            shadows.push(`${x}px ${y}px 0 ${color}`);
+          }
+          if (w >= 2.5) {
+            const innerW = w * 0.55;
+            for (let i = 0; i < 8; i++) {
+              const rad = (Math.PI * 2 * i) / 8;
+              const x = (Math.cos(rad) * innerW).toFixed(2);
+              const y = (Math.sin(rad) * innerW).toFixed(2);
+              shadows.push(`${x}px ${y}px 0 ${color}`);
+            }
+          }
+          return shadows.join(', ');
+        }
+        return 'none';
       }
 
       function createOverlayNode(text, style, isDraft) {
         const s = { ...DEFAULT_STYLE, ...style };
         const pos = getPosMeta(s.position);
+        const fontMeta = FONT_FAMILIES[s.fontFamily] || FONT_FAMILIES.sans;
 
-        let left = '50%', top = '50%', tx = '-50%', ty = '-50%', align = 'center';
-        if (pos.h === 'left') { left = s.marginX + '%'; tx = '0%'; align = 'left'; }
-        else if (pos.h === 'right') { left = (100 - s.marginX) + '%'; tx = '-100%'; align = 'right'; }
+        let left = '50%', top = '50%', tx = '-50%', ty = '-50%';
+        if (pos.h === 'left') { left = s.marginX + '%'; tx = '0%'; }
+        else if (pos.h === 'right') { left = (100 - s.marginX) + '%'; tx = '-100%'; }
 
         if (pos.v === 'top') { top = s.marginY + '%'; ty = '0%'; }
         else if (pos.v === 'bottom') { top = (100 - s.marginY) + '%'; ty = '-100%'; }
 
-        const scaledPx = Math.round((16 * (Number(s.size) || 100)) / 100);
+        // 動画ステージの幅に応じてスケールしつつ、50%〜300%を忠実に反映
+        const stageWidth = (dom.videoStage && dom.videoStage.clientWidth) ? dom.videoStage.clientWidth : 640;
+        const basePx = Math.max(12, stageWidth * 0.032);
+        const finalPx = Math.max(10, Math.round(basePx * ((Number(s.size) || 100) / 100)));
 
         const wrap = document.createElement('div');
         wrap.style.position = 'absolute';
         wrap.style.left = left;
         wrap.style.top = top;
         wrap.style.transform = `translate(${tx}, ${ty})`;
-        wrap.style.maxWidth = '92%';
-        wrap.style.textAlign = align;
+        wrap.style.maxWidth = '94%';
+        wrap.style.textAlign = s.textAlign || 'center';
 
         const box = document.createElement('div');
-        box.className = getEffectClass(s);
         box.style.display = 'inline-block';
-        box.style.padding = '3px 9px';
+        box.style.padding = '3px 10px';
         box.style.borderRadius = '4px';
-        box.style.lineHeight = '1.35';
+        box.style.lineHeight = '1.32';
         box.style.whiteSpace = 'pre-wrap';
         box.style.wordBreak = 'break-word';
-        box.style.color = s.color;
+        box.style.color = hexToRgba(s.color, s.textOpacity !== undefined ? s.textOpacity : 100);
         box.style.backgroundColor = hexToRgba(s.bgColor, s.bgOpacity);
+        box.style.fontFamily = fontMeta.css;
+        box.style.fontVariant = fontMeta.variant || 'normal';
         box.style.fontWeight = s.bold ? '700' : '500';
         box.style.fontStyle = s.italic ? 'italic' : 'normal';
         box.style.textDecoration = s.underline ? 'underline' : 'none';
-        box.style.fontSize = `clamp(11px, ${(scaledPx / 16) * 1.2}vw, ${scaledPx + 4}px)`;
+        box.style.textAlign = s.textAlign || 'center';
+        box.style.textShadow = buildTextShadow(s);
+        box.style.fontSize = finalPx + 'px';
         if (isDraft) {
           box.style.outline = '1px dashed rgba(56, 189, 248, 0.75)';
         }
@@ -2946,37 +3052,60 @@
           (hex) => `<button type="button" class="swatch-btn" data-hex="${hex}" style="background:${hex};" title="${hex}"></button>`
         ).join('');
 
+        dom.bgSwatches.innerHTML = BG_SWATCHES.map(
+          (hex) => `<button type="button" class="swatch-btn" data-hex="${hex}" style="background:${hex};" title="${hex}"></button>`
+        ).join('');
+
+        dom.outlineSwatches.innerHTML = OUTLINE_SWATCHES.map(
+          (hex) => `<button type="button" class="swatch-btn" data-hex="${hex}" style="background:${hex};" title="${hex}"></button>`
+        ).join('');
+
         dom.positionGrid.innerHTML = POSITIONS.map(
           (pos) => `<button type="button" class="pos-btn" data-pos="${pos.key}" title="${pos.label}">${pos.label}</button>`
         ).join('');
       }
 
       function syncStyleControls() {
-        const s = state.draftStyle;
+        const s = { ...DEFAULT_STYLE, ...state.draftStyle };
+        state.draftStyle = s;
+
         dom.styleTextColor.value = s.color;
         dom.textColorHexLabel.textContent = s.color.toUpperCase();
+        dom.styleTextOpacity.value = s.textOpacity;
+        dom.textOpacityLabel.textContent = s.textOpacity + '%';
+
         dom.styleBgColor.value = s.bgColor;
         dom.bgColorHexLabel.textContent = s.bgColor.toUpperCase();
         dom.styleBgOpacity.value = s.bgOpacity;
         dom.bgOpacityLabel.textContent = s.bgOpacity + '%';
         dom.currentStyleDot.style.backgroundColor = s.color;
 
+        dom.styleFontSize.value = s.size;
+        dom.fontSizeLabel.textContent = s.size + '%';
+        dom.sizeBtns.forEach((btn) => {
+          btn.classList.toggle('active-soft', Number(btn.dataset.size) === Number(s.size));
+        });
+
+        dom.styleFontFamily.value = s.fontFamily || 'sans';
         dom.btnToggleBold.classList.toggle('active', !!s.bold);
         dom.btnToggleItalic.classList.toggle('active', !!s.italic);
         dom.btnToggleUnderline.classList.toggle('active', !!s.underline);
 
-        dom.sizeBtns.forEach((btn) => {
-          btn.classList.toggle('active-soft', Number(btn.dataset.size) === Number(s.size));
+        dom.alignBtns.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.align === (s.textAlign || 'center'));
         });
 
         dom.effectBtns.forEach((btn) => {
           btn.classList.toggle('active', btn.dataset.effect === s.effect);
         });
 
-        dom.outlineColorWrap.style.opacity = s.effect === 'outline' ? '1' : '0.35';
-        dom.outlineColorBtns.forEach((btn) => {
-          btn.classList.toggle('active', btn.dataset.ocolor.toUpperCase() === (s.outlineColor || '#000000').toUpperCase());
-        });
+        const hasEffect = s.effect !== 'none';
+        dom.outlineColorWrap.style.opacity = hasEffect ? '1' : '0.35';
+        dom.outlineDetailWrap.style.opacity = hasEffect ? '1' : '0.35';
+        dom.styleOutlineColor.value = s.outlineColor || '#000000';
+        dom.outlineColorHexLabel.textContent = (s.outlineColor || '#000000').toUpperCase();
+        dom.styleOutlineWidth.value = s.outlineWidth;
+        dom.outlineWidthLabel.textContent = Number(s.outlineWidth).toFixed(1) + 'px';
 
         dom.positionGrid.querySelectorAll('.pos-btn').forEach((btn) => {
           btn.classList.toggle('active', btn.dataset.pos === s.position);
@@ -3183,12 +3312,14 @@
 
         subtitles.forEach((sub) => {
           const s = { ...DEFAULT_STYLE, ...sub.style };
+          const fo = Math.round(Math.max(0, Math.min(100, s.textOpacity !== undefined ? s.textOpacity : 100)) * 2.54);
           const bo = Math.round(Math.max(0, Math.min(100, s.bgOpacity)) * 2.54);
           const sz = Number(s.size) || 100;
+          const fs = (FONT_FAMILIES[s.fontFamily] || FONT_FAMILIES.sans).fs;
           const et = s.effect === 'outline' ? 3 : s.effect === 'shadow' ? 4 : 0;
-          const ec = s.effect === 'outline' ? (s.outlineColor || '#000000').toUpperCase() : '#000000';
+          const ec = (s.outlineColor || '#000000').toUpperCase();
 
-          const penKey = `${s.color}|${s.bgColor}|${bo}|${s.bold ? 1 : 0}|${s.italic ? 1 : 0}|${s.underline ? 1 : 0}|${et}|${ec}|${sz}`;
+          const penKey = `${s.color}|${fo}|${s.bgColor}|${bo}|${fs}|${s.bold ? 1 : 0}|${s.italic ? 1 : 0}|${s.underline ? 1 : 0}|${et}|${ec}|${sz}`;
           let penId = penMap.get(penKey);
           if (!penId) {
             penId = penMap.size + 1;
@@ -3196,10 +3327,11 @@
             const attrs = [
               `id="${penId}"`,
               `fc="${s.color.toUpperCase()}"`,
-              `fo="254"`,
+              `fo="${fo}"`,
               `bc="${s.bgColor.toUpperCase()}"`,
               `bo="${bo}"`,
-              `sz="${sz}"`
+              `sz="${sz}"`,
+              `fs="${fs}"`
             ];
             if (s.bold) attrs.push('b="1"');
             if (s.italic) attrs.push('i="1"');
@@ -3251,22 +3383,22 @@
 
         subtitles.forEach((sub, idx) => {
           const s = { ...DEFAULT_STYLE, ...sub.style };
-          const key = `${s.color}|${s.bgColor}|${s.bgOpacity}`;
+          const fontMeta = FONT_FAMILIES[s.fontFamily] || FONT_FAMILIES.sans;
+          const shadowCss = buildTextShadow(s);
+          const key = `${s.color}|${s.textOpacity}|${s.bgColor}|${s.bgOpacity}|${s.size}|${s.fontFamily}|${shadowCss}`;
           let cls = styleMap.get(key);
           if (!cls) {
             cls = 's' + (styleMap.size + 1);
             styleMap.set(key, cls);
-            cssRules.push(`::cue(.${cls}) { color: ${s.color}; background-color: ${hexToRgba(s.bgColor, s.bgOpacity)}; }`);
+            cssRules.push(
+              `::cue(.${cls}) { color: ${hexToRgba(s.color, s.textOpacity)}; background-color: ${hexToRgba(s.bgColor, s.bgOpacity)}; font-size: ${s.size}%; font-family: ${fontMeta.css}; text-shadow: ${shadowCss}; }`
+            );
           }
 
           const pos = getPosMeta(s.position);
           const line = pos.v === 'top' ? s.marginY : pos.v === 'bottom' ? 100 - s.marginY : 50;
           const position = pos.h === 'left' ? s.marginX : pos.h === 'right' ? 100 - s.marginX : 50;
-          const align = pos.h === 'left' ? 'start' : pos.h === 'right' ? 'end' : 'center';
-
-          let body = sub.text;
-          if (s.underline) body = `<u>${body}</u>`;
-          if (s.italic) body = `<i>${body}</i>`;
+          const align = s.textAlign === 'left' ? 'start' : s.textAlign === 'right' ? 'end' : 'center';
           if (s.bold) body = `<b>${body}</b>`;
           body = `<c.${cls}>${body}</c>`;
 
@@ -3470,17 +3602,29 @@
           styleTextColor: document.getElementById('styleTextColor'),
           textColorHexLabel: document.getElementById('textColorHexLabel'),
           textSwatches: document.getElementById('textSwatches'),
+          styleTextOpacity: document.getElementById('styleTextOpacity'),
+          textOpacityLabel: document.getElementById('textOpacityLabel'),
           styleBgColor: document.getElementById('styleBgColor'),
           bgColorHexLabel: document.getElementById('bgColorHexLabel'),
+          bgSwatches: document.getElementById('bgSwatches'),
           styleBgOpacity: document.getElementById('styleBgOpacity'),
           bgOpacityLabel: document.getElementById('bgOpacityLabel'),
+          styleFontSize: document.getElementById('styleFontSize'),
+          fontSizeLabel: document.getElementById('fontSizeLabel'),
+          sizeBtns: document.querySelectorAll('.size-btn'),
+          styleFontFamily: document.getElementById('styleFontFamily'),
           btnToggleBold: document.getElementById('btnToggleBold'),
           btnToggleItalic: document.getElementById('btnToggleItalic'),
           btnToggleUnderline: document.getElementById('btnToggleUnderline'),
-          sizeBtns: document.querySelectorAll('.size-btn'),
+          alignBtns: document.querySelectorAll('.align-btn'),
           effectBtns: document.querySelectorAll('.effect-btn'),
           outlineColorWrap: document.getElementById('outlineColorWrap'),
-          outlineColorBtns: document.querySelectorAll('.outline-color-btn'),
+          outlineDetailWrap: document.getElementById('outlineDetailWrap'),
+          styleOutlineColor: document.getElementById('styleOutlineColor'),
+          outlineColorHexLabel: document.getElementById('outlineColorHexLabel'),
+          outlineSwatches: document.getElementById('outlineSwatches'),
+          styleOutlineWidth: document.getElementById('styleOutlineWidth'),
+          outlineWidthLabel: document.getElementById('outlineWidthLabel'),
           positionGrid: document.getElementById('positionGrid'),
           styleMarginX: document.getElementById('styleMarginX'),
           marginXLabel: document.getElementById('marginXLabel'),
@@ -3814,29 +3958,61 @@
           state.draftStyle.color = b.dataset.hex;
           onCustomStyleChange();
         });
+        dom.styleTextOpacity.addEventListener('input', (e) => {
+          state.draftStyle.textOpacity = Number(e.target.value);
+          onCustomStyleChange();
+        });
         dom.styleBgColor.addEventListener('input', (e) => {
           state.draftStyle.bgColor = e.target.value.toUpperCase();
+          onCustomStyleChange();
+        });
+        dom.bgSwatches.addEventListener('click', (e) => {
+          const b = e.target.closest('.swatch-btn');
+          if (!b) return;
+          state.draftStyle.bgColor = b.dataset.hex;
+          if (state.draftStyle.bgOpacity === 0) state.draftStyle.bgOpacity = 75;
           onCustomStyleChange();
         });
         dom.styleBgOpacity.addEventListener('input', (e) => {
           state.draftStyle.bgOpacity = Number(e.target.value);
           onCustomStyleChange();
         });
+        dom.styleFontSize.addEventListener('input', (e) => {
+          state.draftStyle.size = Number(e.target.value);
+          onCustomStyleChange();
+        });
+        dom.sizeBtns.forEach((b) => {
+          b.addEventListener('click', () => { state.draftStyle.size = Number(b.dataset.size); onCustomStyleChange(); });
+        });
+        dom.styleFontFamily.addEventListener('change', (e) => {
+          state.draftStyle.fontFamily = e.target.value;
+          onCustomStyleChange();
+        });
         dom.btnToggleBold.addEventListener('click', () => { state.draftStyle.bold = !state.draftStyle.bold; onCustomStyleChange(); });
         dom.btnToggleItalic.addEventListener('click', () => { state.draftStyle.italic = !state.draftStyle.italic; onCustomStyleChange(); });
         dom.btnToggleUnderline.addEventListener('click', () => { state.draftStyle.underline = !state.draftStyle.underline; onCustomStyleChange(); });
-        dom.sizeBtns.forEach((b) => {
-          b.addEventListener('click', () => { state.draftStyle.size = Number(b.dataset.size); onCustomStyleChange(); });
+        dom.alignBtns.forEach((b) => {
+          b.addEventListener('click', () => { state.draftStyle.textAlign = b.dataset.align; onCustomStyleChange(); });
         });
         dom.effectBtns.forEach((b) => {
           b.addEventListener('click', () => { state.draftStyle.effect = b.dataset.effect; onCustomStyleChange(); });
         });
-        dom.outlineColorBtns.forEach((b) => {
-          b.addEventListener('click', () => {
-            state.draftStyle.effect = 'outline';
-            state.draftStyle.outlineColor = b.dataset.ocolor;
-            onCustomStyleChange();
-          });
+        dom.styleOutlineColor.addEventListener('input', (e) => {
+          if (state.draftStyle.effect === 'none') state.draftStyle.effect = 'outline';
+          state.draftStyle.outlineColor = e.target.value.toUpperCase();
+          onCustomStyleChange();
+        });
+        dom.outlineSwatches.addEventListener('click', (e) => {
+          const b = e.target.closest('.swatch-btn');
+          if (!b) return;
+          if (state.draftStyle.effect === 'none') state.draftStyle.effect = 'outline';
+          state.draftStyle.outlineColor = b.dataset.hex;
+          onCustomStyleChange();
+        });
+        dom.styleOutlineWidth.addEventListener('input', (e) => {
+          if (state.draftStyle.effect === 'none') state.draftStyle.effect = 'outline';
+          state.draftStyle.outlineWidth = parseFloat(e.target.value);
+          onCustomStyleChange();
         });
         dom.positionGrid.addEventListener('click', (e) => {
           const b = e.target.closest('.pos-btn');
@@ -3847,12 +4023,17 @@
         dom.styleMarginX.addEventListener('input', (e) => { state.draftStyle.marginX = Number(e.target.value); onCustomStyleChange(); });
         dom.styleMarginY.addEventListener('input', (e) => { state.draftStyle.marginY = Number(e.target.value); onCustomStyleChange(); });
 
+        // ウィンドウサイズ変更時にオーバーレイの文字サイズを再計算
+        window.addEventListener('resize', () => renderOverlayPreview());
+
         // --- テンプレート保存モーダル ---
         dom.btnOpenSaveTemplateModal.addEventListener('click', () => {
           dom.templateNameInput.value = '';
-          const s = state.draftStyle;
+          const s = { ...DEFAULT_STYLE, ...state.draftStyle };
+          const fontMeta = FONT_FAMILIES[s.fontFamily] || FONT_FAMILIES.sans;
+          const previewPx = Math.min(34, Math.max(11, Math.round(15 * (s.size / 100))));
           dom.templateSavePreview.innerHTML = `
-            <span class="${getEffectClass(s)}" style="display:inline-block; padding:4px 10px; border-radius:4px; color:${s.color}; background:${hexToRgba(s.bgColor, s.bgOpacity)}; font-weight:${s.bold ? '700' : '400'}; font-style:${s.italic ? 'italic' : 'normal'}; text-decoration:${s.underline ? 'underline' : 'none'};">
+            <span style="display:inline-block; padding:4px 10px; border-radius:4px; font-size:${previewPx}px; font-family:${escapeHtml(fontMeta.css)}; color:${hexToRgba(s.color, s.textOpacity)}; background:${hexToRgba(s.bgColor, s.bgOpacity)}; font-weight:${s.bold ? '700' : '400'}; font-style:${s.italic ? 'italic' : 'normal'}; text-decoration:${s.underline ? 'underline' : 'none'}; text-shadow:${escapeHtml(buildTextShadow(s))};">
               サンプル字幕 (${getPosMeta(s.position).label} / ${s.size}%)
             </span>
           `;
